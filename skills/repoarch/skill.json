@@ -1,0 +1,16 @@
+{
+  "name": "repoarch",
+  "version": "0.1.0",
+  "title": "repoarch — architecture diagrams from any codebase",
+  "description": "Turn a codebase or natural-language description into a clean architecture diagram (Mermaid + self-contained HTML). No AI, no server, zero dependencies. Works offline on any laptop. Great for documentation, onboarding, and PR review.",
+  "author": "dsk-dev-ai",
+  "license": "MIT",
+  "homepage": "https://github.com/dsk-dev-ai/repoarch",
+  "commands": [
+    {
+      "name": "generate",
+      "description": "Generate architecture diagrams for a codebase",
+      "run": "repoarch"
+    }
+  ]
+}

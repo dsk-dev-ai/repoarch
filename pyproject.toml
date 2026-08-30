@@ -1,22 +1,38 @@
 [build-system]
-requires = ["setuptools>=61.0"]
+requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "repoarch"
 version = "0.1.0"
-description = "Turn any codebase into beautiful architecture diagrams — zero dependencies, no AI, no server, runs on any laptop."
+description = "Turn any codebase into beautiful architecture diagrams — one command, no AI, no server, runs on any laptop."
 readme = "README.md"
 requires-python = ">=3.8"
 license = { text = "MIT" }
-authors = [{ name = "repoarch contributors" }]
-keywords = ["architecture", "diagram", "mermaid", "cli", "code-visualization", "developer-tools"]
+authors = [{ name = "dsk-dev-ai", email = "dev@repoarch.local" }]
+maintainers = [{ name = "dsk-dev-ai" }]
+keywords = ["architecture", "diagram", "mermaid", "cli", "code-visualization", "developer-tools", "local-first", "no-dependency"]
 classifiers = [
-    "Programming Language :: Python :: 3",
-    "License :: OSI Approved :: MIT License",
-    "Topic :: Software Development :: Documentation",
+    "Development Status :: 4 - Beta",
     "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Documentation",
+    "Topic :: Utilities",
+    "Typing :: Typed",
 ]
+
+[project.urls]
+Homepage = "https://github.com/dsk-dev-ai/repoarch"
+Source = "https://github.com/dsk-dev-ai/repoarch"
+Issues = "https://github.com/dsk-dev-ai/repoarch/issues"
 
 [project.scripts]
 repoarch = "repoarch.cli:main"

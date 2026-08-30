@@ -4,6 +4,7 @@
   <img src="https://img.shields.io/badge/no%20server-offline-7C3AED?style=flat-square" alt="no server">
   <img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT">
   <img src="https://img.shields.io/pypi/pyversions/repoarch?style=flat-square" alt="python">
+  <a href="https://github.com/sponsors/dsk-dev-ai"><img src="https://img.shields.io/badge/sponsor-❤️-ea4aaa?style=flat-square" alt="sponsor"></a>
 </p>
 
 # repoarch 🗺️
@@ -43,6 +44,25 @@ Or run without installing anything:
 ```bash
 # clone this repo, then:
 python -m repoarch /path/to/your/codebase
+```
+
+## 🤖 Agent skill (Cursor · Claude Code · Codex · OpenCode)
+
+Works as a first-class skill in your favorite AI coding agent — ask it to
+"map this repo" and get a verified architecture diagram.
+
+```bash
+# one-command install for all agents (or: cli, cursor, claude, codex, opencode)
+./install.sh all
+
+# or use archify-style agent skill install
+npx skills add dsk-dev-ai/repoarch
+```
+
+Then just tell your agent:
+
+```text
+Use repoarch to map this repository's architecture.
 ```
 
 ## 🚀 Quick start
@@ -92,6 +112,21 @@ Python · Go · JavaScript · TypeScript · Java · Rust · Ruby · PHP · C · 
 ## 🤝 Contributing
 
 Issues, pull requests, and real-world diagrams are welcome. Want to add a language? It's one entry in `repoarch/parser.py`.
+
+## ❤️ Sponsors
+
+repoarch is free, open source, and has **zero dependencies and zero running costs** to stay that way. If it saves you time, consider [sponsoring the project](https://github.com/sponsors/dsk-dev-ai) — every bit helps keep it free forever.
+
+<table>
+  <tr>
+    <td align="center">
+      <a href="https://github.com/sponsors/dsk-dev-ai"><img src="https://img.shields.io/badge/❤️%20Become%20a%20sponsor-ea4aaa?style=for-the-badge" alt="Sponsor repoarch"></a><br/>
+      <sub>Support free, local-first dev tools</sub>
+    </td>
+  </tr>
+</table>
+
+> Want to sponsor repoarch or list your product here? [Open an issue](https://github.com/dsk-dev-ai/repoarch/issues).
 
 ## ⭐ Support
 

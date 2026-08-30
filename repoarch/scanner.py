@@ -27,6 +27,10 @@ LANG_BY_EXT = {
     ".h": "c",
     ".hpp": "cpp",
     ".cs": "csharp",
+    ".kt": "kotlin",
+    ".kts": "kotlin",
+    ".swift": "swift",
+    ".dart": "dart",
 }
 
 IGNORE_FILE_NAMES = {"package-lock.json", "yarn.lock", "pnpm-lock.yaml", "go.sum", "Cargo.lock"}

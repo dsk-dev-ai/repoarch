@@ -33,6 +33,7 @@ classifiers = [
 Homepage = "https://github.com/dsk-dev-ai/repoarch"
 Source = "https://github.com/dsk-dev-ai/repoarch"
 Issues = "https://github.com/dsk-dev-ai/repoarch/issues"
+Funding = "https://github.com/sponsors/dsk-dev-ai"
 
 [project.scripts]
 repoarch = "repoarch.cli:main"

@@ -41,6 +41,9 @@ def main(argv=None):
                         help="which outputs to write (default: all)")
     parser.add_argument("-c", "--config", default=None, metavar="FILE",
                         help="path to a .repoarch config file (default: auto-detect)")
+    parser.add_argument("--no-gitignore", dest="use_gitignore", action="store_false",
+                        default=True,
+                        help="do not honor .gitignore files during scan")
     parser.add_argument("--version", action="version", version=f"repoarch {__version__}")
     args = parser.parse_args(argv)
 
@@ -71,7 +74,8 @@ def main(argv=None):
             include.add(l)
 
     print(f"🔍 Scanning {base} ...")
-    scan_results = scan(base, exclude=exclude, include_langs=include)
+    scan_results = scan(base, exclude=exclude, include_langs=include,
+                        use_gitignore=args.use_gitignore)
     if not scan_results:
         print("No supported source files found.")
         return 1

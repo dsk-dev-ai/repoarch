@@ -43,3 +43,33 @@ def test_self_dep_ignored():
     deps = {"web/app.py": {"web"}}
     edges = build_from_deps(comp_of_file, deps, ["web"])
     assert edges == {}
+
+
+def test_scan_exclude():
+    import os, tempfile
+    from repoarch.scanner import scan
+    with tempfile.TemporaryDirectory() as d:
+        open(os.path.join(d, "a.py"), "w").write("")
+        open(os.path.join(d, "b.go"), "w").write("")
+        open(os.path.join(d, "c.js"), "w").write("")
+        res = scan(d, exclude=["c.js"])
+        langs = {l for _, l in res}
+        assert "javascript" not in langs
+
+
+def test_scan_gitignore():
+    import os, tempfile
+    from repoarch.scanner import scan
+    with tempfile.TemporaryDirectory() as d:
+        open(os.path.join(d, "keep.py"), "w").write("")
+        open(os.path.join(d, "skip.go"), "w").write("")
+        with open(os.path.join(d, ".gitignore"), "w") as f:
+            f.write("skip.go\n")
+        res = scan(d)
+        files = [r for r, _ in res]
+        assert "keep.py" in files
+        assert "skip.go" not in files
+        # with gitignore disabled it appears again
+        res2 = scan(d, use_gitignore=False)
+        files2 = [r for r, _ in res2]
+        assert "skip.go" in files2

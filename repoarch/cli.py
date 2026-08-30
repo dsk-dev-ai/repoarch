@@ -1,14 +1,23 @@
 """repoarch command-line interface."""
 
 import argparse
+import json
 import os
 import sys
 
 from . import __version__
-from .scanner import scan
+from .scanner import scan, LANG_BY_EXT
 from .parser import extract_imports
-from .graph import build_graph, build_from_deps, score_components, _component_for
+from .graph import build_from_deps, score_components, _component_for
 from .render import write_outputs
+
+
+def _component_degrees(edges, components):
+    degree = {c: 0 for c in components}
+    for (a, b), w in edges.items():
+        degree[a] = degree.get(a, 0) + w
+        degree[b] = degree.get(b, 0) + w
+    return degree
 
 
 def main(argv=None):
@@ -25,6 +34,12 @@ def main(argv=None):
                         help="custom diagram title (default: directory name)")
     parser.add_argument("--min-degree", type=int, default=0,
                         help="drop components with degree below this (declutter, default 0)")
+    parser.add_argument("-x", "--exclude", action="append", default=[],
+                        help="path(s) to exclude (repeatable), e.g. -x tests -x docs")
+    parser.add_argument("--lang", dest="include_langs", action="append", metavar="LANG",
+                        help="only include these languages (repeatable), e.g. --lang python --lang go")
+    parser.add_argument("--json", dest="emit_json", action="store_true",
+                        help="also write architecture.json with component/edge metadata")
     parser.add_argument("--version", action="version", version=f"repoarch {__version__}")
     args = parser.parse_args(argv)
 
@@ -32,12 +47,23 @@ def main(argv=None):
     if not os.path.isdir(base):
         parser.error(f"not a directory: {base}")
 
+    known_langs = set(LANG_BY_EXT.values())
+    include = None
+    if args.include_langs:
+        include = set()
+        for l in args.include_langs:
+            l = l.lower()
+            if l not in known_langs:
+                parser.error(f"unknown language: {l!r} (supported: {', '.join(sorted(known_langs))})")
+            include.add(l)
+
     print(f"🔍 Scanning {base} ...")
-    scan_results = scan(base)
+    scan_results = scan(base, exclude=args.exclude, include_langs=include)
     if not scan_results:
         print("No supported source files found.")
         return 1
-    print(f"   Found {len(scan_results)} supported source files")
+    print(f"   Found {len(scan_results)} supported source files"
+          + (f" ({', '.join(sorted(include))})" if include else ""))
 
     # per-file component + deps
     comp_of_file = {rel: _component_for(rel) for rel, _ in scan_results}
@@ -56,16 +82,31 @@ def main(argv=None):
     components = score_components(components, edges)
 
     if args.min_degree:
-        keep = {c for c in components if sum(edges.get((a, c), 0) + edges.get((c, b), 0) for a, b in []) }
-        # recompute degree properly
-        degree = {}
-        for (a, b), w in edges.items():
-            degree[a] = degree.get(a, 0) + w
-            degree[b] = degree.get(b, 0) + w
+        degree = _component_degrees(edges, components)
         components = [c for c in components if degree.get(c, 0) >= args.min_degree]
 
     title = args.name or os.path.basename(base) or "architecture"
-    mmd_path, html_path = write_outputs(components, edges, os.path.abspath(args.output), title)
+    out_dir = os.path.abspath(args.output)
+    mmd_path, html_path = write_outputs(components, edges, out_dir, title)
+
+    if args.emit_json:
+        degree = _component_degrees(edges, components)
+        edge_list = [{"source": a, "target": b, "weight": w}
+                     for (a, b), w in sorted(edges.items())]
+        meta = {
+            "tool": "repoarch",
+            "version": __version__,
+            "title": title,
+            "components": [
+                {"name": c, "degree": degree.get(c, 0)} for c in components
+            ],
+            "edges": edge_list,
+            "stats": {"components": len(components), "relationships": len(edges)},
+        }
+        json_path = os.path.join(out_dir, "architecture.json")
+        with open(json_path, "w") as f:
+            json.dump(meta, f, indent=2)
+        print(f"   JSON   -> {json_path}")
 
     print(f"✅ Diagram written to:")
     print(f"   HTML   -> {html_path}")

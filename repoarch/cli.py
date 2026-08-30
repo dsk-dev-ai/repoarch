@@ -10,6 +10,7 @@ from .scanner import scan, LANG_BY_EXT
 from .parser import extract_imports
 from .graph import build_from_deps, score_components, _component_for
 from .render import write_outputs
+from .config import parse_config_file, find_config_file
 
 
 def _component_degrees(edges, components):
@@ -40,6 +41,8 @@ def main(argv=None):
                         help="only include these languages (repeatable), e.g. --lang python --lang go")
     parser.add_argument("--json", dest="emit_json", action="store_true",
                         help="also write architecture.json with component/edge metadata")
+    parser.add_argument("-c", "--config", default=None, metavar="FILE",
+                        help="path to a .repoarch config file (default: auto-detect)")
     parser.add_argument("--version", action="version", version=f"repoarch {__version__}")
     args = parser.parse_args(argv)
 
@@ -47,18 +50,30 @@ def main(argv=None):
     if not os.path.isdir(base):
         parser.error(f"not a directory: {base}")
 
+    # Load config file (explicit path, else auto-detect from target dir)
+    cfg_file = args.config or find_config_file(base)
+    cfg = parse_config_file(cfg_file)
+    if cfg_file:
+        print(f"⚙️  Using config: {cfg_file}")
+
+    # Merge config + CLI args (CLI args take precedence when set)
+    exclude = list(args.exclude) or cfg.get("exclude", [])
+    cli_langs = args.include_langs or cfg.get("include_langs", [])
+    min_degree = args.min_degree or cfg.get("min_degree", 0)
+    name_override = args.name or cfg.get("name")
+
     known_langs = set(LANG_BY_EXT.values())
     include = None
-    if args.include_langs:
+    if cli_langs:
         include = set()
-        for l in args.include_langs:
+        for l in cli_langs:
             l = l.lower()
             if l not in known_langs:
                 parser.error(f"unknown language: {l!r} (supported: {', '.join(sorted(known_langs))})")
             include.add(l)
 
     print(f"🔍 Scanning {base} ...")
-    scan_results = scan(base, exclude=args.exclude, include_langs=include)
+    scan_results = scan(base, exclude=exclude, include_langs=include)
     if not scan_results:
         print("No supported source files found.")
         return 1
@@ -81,11 +96,11 @@ def main(argv=None):
     edges = build_from_deps(comp_of_file, deps_by_file, components)
     components = score_components(components, edges)
 
-    if args.min_degree:
+    if min_degree:
         degree = _component_degrees(edges, components)
-        components = [c for c in components if degree.get(c, 0) >= args.min_degree]
+        components = [c for c in components if degree.get(c, 0) >= min_degree]
 
-    title = args.name or os.path.basename(base) or "architecture"
+    title = name_override or os.path.basename(base) or "architecture"
     out_dir = os.path.abspath(args.output)
     mmd_path, html_path = write_outputs(components, edges, out_dir, title)
 

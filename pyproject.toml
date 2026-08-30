@@ -9,7 +9,7 @@ description = "Turn any codebase into beautiful architecture diagrams — one co
 readme = "README.md"
 requires-python = ">=3.8"
 license = { text = "MIT" }
-authors = [{ name = "dsk-dev-ai", email = "dev@repoarch.local" }]
+authors = [{ name = "dsk-dev-ai" }]
 maintainers = [{ name = "dsk-dev-ai" }]
 keywords = ["architecture", "diagram", "mermaid", "cli", "code-visualization", "developer-tools", "local-first", "no-dependency"]
 classifiers = [

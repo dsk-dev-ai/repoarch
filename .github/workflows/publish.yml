@@ -6,7 +6,7 @@ on:
       - "v*"
 
 permissions:
-  id-token: write
+  contents: read
 
 jobs:
   publish:
@@ -23,3 +23,5 @@ jobs:
           python -m build
       - name: Publish to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          password: ${{ secrets.PYPI_API_TOKEN }}

@@ -81,13 +81,15 @@ Output:
 
 | File | What it is |
 |---|---|
-| `architecture.html` | Interactive, self-contained diagram (dark/light, zoom) |
+| `architecture.html` | Interactive, self-contained diagram (dark/light, zoom, live edit) |
 | `architecture.mmd` | Raw [Mermaid](https://mermaid.js.org) source |
+| `architecture.dot` | [Graphviz](https://graphviz.org) `dot` source for external tools |
+| `architecture.json` | Structured component / edge / metric metadata |
 
 ## 🛠️ Options
 
 ```bash
-repoarch path [-o OUTPUT] [--name TITLE] [--min-degree N]
+repoarch path [options]
 ```
 
 | Flag | Description |
@@ -95,6 +97,24 @@ repoarch path [-o OUTPUT] [--name TITLE] [--min-degree N]
 | `-o, --output` | Where to write the files (default: `.`) |
 | `--name` | Custom diagram title (default: folder name) |
 | `--min-degree N` | Hide low-importance components to declutter large projects |
+| `-x, --exclude` | Path(s) to exclude (repeatable), e.g. `-x tests -x docs` |
+| `--lang` | Only include these languages (repeatable), e.g. `--lang python --lang go` |
+| `-d, --direction` | Flow direction: `LR` (default), `TB`, `RL`, `BT` |
+| `--format` | Outputs to write: `all` (default), `html`, `mmd`, `json`, `dot` |
+| `-c, --config` | Path to a `.repoarch` config file (auto-detected by default) |
+| `--no-gitignore` | Do not honor `.gitignore` during the scan |
+| `--json` | Write `architecture.json` metadata (implied by `--format json/all`) |
+| `--version` | Print version and exit |
+
+### Example
+
+```bash
+# plot only Python + Go, left-to-right, include metrics
+repoarch ./myapp -o out --lang python --lang go -d LR --format all
+
+# use a config file, declutter
+repoarch ./bigrepo -c .repoarch --min-degree 2
+```
 
 ## 🧠 How it works
 
@@ -107,7 +127,16 @@ repoarch path [-o OUTPUT] [--name TITLE] [--min-degree N]
 
 ## 🗺️ Language support
 
-Python · Go · JavaScript · TypeScript · Java · Rust · Ruby · PHP · C · C++ · C#
+Python · Go · JavaScript · TypeScript · Java · Rust · Ruby · PHP · C · C++ · C# · Kotlin · Swift · Dart
+
+## 📊 Metrics
+
+With `--format all` or `--json`, repoarch reports graph metrics in `architecture.json`:
+
+- **Density** — how connected the module graph is
+- **Average degree** — mean in/out edges per component
+- **Core components** — the modules with the most relationships (your real architecture backbone)
+- **Top components** — ranked by importance
 
 ## 🤝 Contributing
 

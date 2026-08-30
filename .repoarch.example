@@ -1,0 +1,16 @@
+# repoarch example configuration
+# Save as `.repoarch` in your project root (or pass via --config).
+# Options are optional; CLI flags override config values.
+
+[repoarch]
+# Comma-separated paths to exclude from the diagram
+exclude = tests, docs, migrations
+
+# Comma-separated languages to include (see repoarch --help for names)
+# include_langs = python, go
+
+# Only keep components with degree at least N (declutter large projects)
+min_degree = 1
+
+# Custom diagram title
+# name = My Awesome Project

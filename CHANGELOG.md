@@ -2,6 +2,14 @@
 
 All notable changes to repoarch are documented here.
 
+## [1.0.0] — 2026
+### Added
+- **Stable 1.0.0 release.** All features from the v0.x line are now part of the
+  production API: config files, output formats (HTML / Mermaid / DOT / JSON),
+  graph metrics, 14-language support, gitignore-aware scanning, filter flags,
+  rich interactive HTML viewer, and automated CI / PyPI publishing.
+- CI badge, PyPI version badge, and documentation updates.
+
 ## [0.9.0] — 2026
 ### Added
 - CI workflow (tests on Python 3.8–3.12 + CLI smoke test).

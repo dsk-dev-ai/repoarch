@@ -4,6 +4,8 @@
   <img src="https://img.shields.io/badge/no%20server-offline-7C3AED?style=flat-square" alt="no server">
   <img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT">
   <img src="https://img.shields.io/pypi/pyversions/repoarch?style=flat-square" alt="python">
+  <img src="https://img.shields.io/pypi/v/repoarch?style=flat-square" alt="pypi version">
+  <a href="https://github.com/dsk-dev-ai/repoarch/actions"><img src="https://img.shields.io/github/actions/workflow/status/dsk-dev-ai/repoarch/ci.yml?style=flat-square" alt="CI"></a>
   <a href="https://github.com/sponsors/dsk-dev-ai"><img src="https://img.shields.io/badge/sponsor-❤️-ea4aaa?style=flat-square" alt="sponsor"></a>
 </p>
 
@@ -22,6 +24,19 @@ Drop in a folder, get a clean, shareable architecture map. **Zero dependencies. 
 </p>
 
 ---
+
+## ✨ Features
+
+| | |
+|---|---|
+| 🗂️ **4 output formats** | interactive `HTML`, `Mermaid .mmd`, `Graphviz .dot`, structured `JSON` |
+| 🌍 **14 languages** | Python · Go · JS/TS · Java · Rust · Ruby · PHP · C/C++ · C# · Kotlin · Swift · Dart |
+| 📊 **Graph metrics** | density, average degree, and core/backbone component ranking |
+| ⚙️ **Config file** | `.repoarch` for repeatable, project-specific runs |
+| 🔍 **Smart scanning** | gitignore-aware, `--exclude`, `--lang`, `--min-degree` filters |
+| 🎛️ **Flow control** | `LR` / `TB` / `RL` / `BT` layout, plus live edit + fullscreen in HTML |
+| 🤖 **Agent-ready** | installs as a skill for Cursor, Claude Code, Codex, and OpenCode |
+| 💸 **100% free** | zero dependencies, no AI, no server, no API keys, runs on any laptop |
 
 ## ✨ Why repoarch
 

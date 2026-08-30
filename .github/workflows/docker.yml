@@ -6,6 +6,12 @@ on:
       - "v*"
     branches:
       - main
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version tag to publish (e.g. 1.0.0). Leave empty to publish 'latest' only."
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -34,6 +40,7 @@ jobs:
             type=semver,pattern={{major}}.{{minor}}
             type=ref,event=branch
             type=raw,value=latest,enable={{is_default_branch}}
+            type=raw,value=${{ inputs.version }},enable=${{ inputs.version != '' }}
 
       - name: Build and push
         uses: docker/build-push-action@v6

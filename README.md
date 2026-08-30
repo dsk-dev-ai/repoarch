@@ -4,6 +4,8 @@
   <img src="https://img.shields.io/badge/no%20server-offline-7C3AED?style=flat-square" alt="no server">
   <img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT">
   <img src="https://img.shields.io/pypi/pyversions/repoarch?style=flat-square" alt="python">
+  <img src="https://img.shields.io/pypi/v/repoarch?style=flat-square" alt="pypi version">
+  <a href="https://github.com/dsk-dev-ai/repoarch/actions"><img src="https://img.shields.io/github/actions/workflow/status/dsk-dev-ai/repoarch/ci.yml?style=flat-square" alt="CI"></a>
   <a href="https://github.com/sponsors/dsk-dev-ai"><img src="https://img.shields.io/badge/sponsor-❤️-ea4aaa?style=flat-square" alt="sponsor"></a>
 </p>
 
@@ -22,6 +24,19 @@ Drop in a folder, get a clean, shareable architecture map. **Zero dependencies. 
 </p>
 
 ---
+
+## ✨ Features
+
+| | |
+|---|---|
+| 🗂️ **4 output formats** | interactive `HTML`, `Mermaid .mmd`, `Graphviz .dot`, structured `JSON` |
+| 🌍 **14 languages** | Python · Go · JS/TS · Java · Rust · Ruby · PHP · C/C++ · C# · Kotlin · Swift · Dart |
+| 📊 **Graph metrics** | density, average degree, and core/backbone component ranking |
+| ⚙️ **Config file** | `.repoarch` for repeatable, project-specific runs |
+| 🔍 **Smart scanning** | gitignore-aware, `--exclude`, `--lang`, `--min-degree` filters |
+| 🎛️ **Flow control** | `LR` / `TB` / `RL` / `BT` layout, plus live edit + fullscreen in HTML |
+| 🤖 **Agent-ready** | installs as a skill for Cursor, Claude Code, Codex, and OpenCode |
+| 💸 **100% free** | zero dependencies, no AI, no server, no API keys, runs on any laptop |
 
 ## ✨ Why repoarch
 
@@ -81,13 +96,15 @@ Output:
 
 | File | What it is |
 |---|---|
-| `architecture.html` | Interactive, self-contained diagram (dark/light, zoom) |
+| `architecture.html` | Interactive, self-contained diagram (dark/light, zoom, live edit) |
 | `architecture.mmd` | Raw [Mermaid](https://mermaid.js.org) source |
+| `architecture.dot` | [Graphviz](https://graphviz.org) `dot` source for external tools |
+| `architecture.json` | Structured component / edge / metric metadata |
 
 ## 🛠️ Options
 
 ```bash
-repoarch path [-o OUTPUT] [--name TITLE] [--min-degree N]
+repoarch path [options]
 ```
 
 | Flag | Description |
@@ -95,6 +112,24 @@ repoarch path [-o OUTPUT] [--name TITLE] [--min-degree N]
 | `-o, --output` | Where to write the files (default: `.`) |
 | `--name` | Custom diagram title (default: folder name) |
 | `--min-degree N` | Hide low-importance components to declutter large projects |
+| `-x, --exclude` | Path(s) to exclude (repeatable), e.g. `-x tests -x docs` |
+| `--lang` | Only include these languages (repeatable), e.g. `--lang python --lang go` |
+| `-d, --direction` | Flow direction: `LR` (default), `TB`, `RL`, `BT` |
+| `--format` | Outputs to write: `all` (default), `html`, `mmd`, `json`, `dot` |
+| `-c, --config` | Path to a `.repoarch` config file (auto-detected by default) |
+| `--no-gitignore` | Do not honor `.gitignore` during the scan |
+| `--json` | Write `architecture.json` metadata (implied by `--format json/all`) |
+| `--version` | Print version and exit |
+
+### Example
+
+```bash
+# plot only Python + Go, left-to-right, include metrics
+repoarch ./myapp -o out --lang python --lang go -d LR --format all
+
+# use a config file, declutter
+repoarch ./bigrepo -c .repoarch --min-degree 2
+```
 
 ## 🧠 How it works
 
@@ -107,7 +142,16 @@ repoarch path [-o OUTPUT] [--name TITLE] [--min-degree N]
 
 ## 🗺️ Language support
 
-Python · Go · JavaScript · TypeScript · Java · Rust · Ruby · PHP · C · C++ · C#
+Python · Go · JavaScript · TypeScript · Java · Rust · Ruby · PHP · C · C++ · C# · Kotlin · Swift · Dart
+
+## 📊 Metrics
+
+With `--format all` or `--json`, repoarch reports graph metrics in `architecture.json`:
+
+- **Density** — how connected the module graph is
+- **Average degree** — mean in/out edges per component
+- **Core components** — the modules with the most relationships (your real architecture backbone)
+- **Top components** — ranked by importance
 
 ## 🤝 Contributing
 

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "repoarch"
-version = "0.1.0"
+version = "1.0.0"
 description = "Turn any codebase into beautiful architecture diagrams — one command, no AI, no server, runs on any laptop."
 readme = "README.md"
 requires-python = ">=3.8"

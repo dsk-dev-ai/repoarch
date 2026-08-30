@@ -41,6 +41,8 @@ def main(argv=None):
                         help="only include these languages (repeatable), e.g. --lang python --lang go")
     parser.add_argument("--json", dest="emit_json", action="store_true",
                         help="also write architecture.json with component/edge metadata")
+    parser.add_argument("-d", "--direction", default="LR", choices=["LR", "TB", "RL", "BT"],
+                        help="diagram flow direction (default: LR)")
     parser.add_argument("-c", "--config", default=None, metavar="FILE",
                         help="path to a .repoarch config file (default: auto-detect)")
     parser.add_argument("--version", action="version", version=f"repoarch {__version__}")
@@ -102,7 +104,7 @@ def main(argv=None):
 
     title = name_override or os.path.basename(base) or "architecture"
     out_dir = os.path.abspath(args.output)
-    mmd_path, html_path = write_outputs(components, edges, out_dir, title)
+    mmd_path, html_path = write_outputs(components, edges, out_dir, title, args.direction)
 
     if args.emit_json:
         degree = _component_degrees(edges, components)

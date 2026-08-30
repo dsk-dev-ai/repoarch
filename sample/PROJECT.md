@@ -1,0 +1,21 @@
+web/
+  server.py
+  app.py
+  templates/
+    index.html
+  static/
+    style.css
+api/
+  routes.py
+  models.py
+db/
+  connection.py
+  repository.py
+core/
+  auth.py
+  cache.py
+utils/
+  logger.py
+  helpers.py
+main.py
+config.py

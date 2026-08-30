@@ -1,0 +1,45 @@
+import sys
+import os
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+
+from repoarch.parser import extract_imports
+from repoarch.graph import build_from_deps, _component_for
+
+
+def test_extract_python_from():
+    deps = extract_imports("python", "from web.app import create_app\n")
+    assert "web" in deps
+
+
+def test_extract_python_import():
+    deps = extract_imports("python", "import os\nimport json\nimport web.routes\n")
+    assert "os" not in deps  # stdlib filtered
+    assert "web" in deps
+    assert "json" not in deps
+
+
+def test_extract_multiline_import():
+    deps = extract_imports("python", "import web, db, core\n")
+    assert {"web", "db", "core"} <= deps
+
+
+def test_component_for_dir():
+    assert _component_for("web/app.py") == "web"
+    assert _component_for("main.py") == "main"
+
+
+def test_build_from_deps():
+    comp_of_file = {"web/app.py": "web", "db/conn.py": "db", "main.py": "main"}
+    deps = {"web/app.py": {"db"}, "db/conn.py": {"config"}}
+    components = ["web", "db", "main", "config"]
+    edges = build_from_deps(comp_of_file, deps, components)
+    assert ("web", "db") in edges
+    assert ("db", "config") in edges
+
+
+def test_self_dep_ignored():
+    comp_of_file = {"web/app.py": "web"}
+    deps = {"web/app.py": {"web"}}
+    edges = build_from_deps(comp_of_file, deps, ["web"])
+    assert edges == {}

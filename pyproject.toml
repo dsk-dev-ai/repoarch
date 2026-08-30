@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "repoarch"
+version = "0.1.0"
+description = "Turn any codebase into beautiful architecture diagrams — zero dependencies, no AI, no server, runs on any laptop."
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+authors = [{ name = "repoarch contributors" }]
+keywords = ["architecture", "diagram", "mermaid", "cli", "code-visualization", "developer-tools"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Topic :: Software Development :: Documentation",
+    "Environment :: Console",
+]
+
+[project.scripts]
+repoarch = "repoarch.cli:main"
+
+[tool.setuptools]
+packages = ["repoarch"]

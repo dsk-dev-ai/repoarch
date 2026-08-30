@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+dist/
+build/
+out/
+*.mmd
+architecture.html
+.idea/
+.vscode/
+.DS_Store

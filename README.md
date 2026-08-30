@@ -5,6 +5,7 @@
   <img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT">
   <img src="https://img.shields.io/pypi/pyversions/repoarch?style=flat-square" alt="python">
   <img src="https://img.shields.io/pypi/v/repoarch?style=flat-square" alt="pypi version">
+  <a href="https://github.com/users/dsk-dev-ai/packages/container/package/repoarch"><img src="https://img.shields.io/badge/docker-ghcr-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker GHCR"></a>
   <a href="https://github.com/dsk-dev-ai/repoarch/actions"><img src="https://img.shields.io/github/actions/workflow/status/dsk-dev-ai/repoarch/ci.yml?style=flat-square" alt="CI"></a>
   <a href="https://github.com/sponsors/dsk-dev-ai"><img src="https://img.shields.io/badge/sponsor-❤️-ea4aaa?style=flat-square" alt="sponsor"></a>
 </p>
@@ -59,6 +60,19 @@ Or run without installing anything:
 ```bash
 # clone this repo, then:
 python -m repoarch /path/to/your/codebase
+```
+
+## 🐳 Docker
+
+Pre-built images are published to the [GitHub Container Registry](https://github.com/users/dsk-dev-ai/packages/container/package/repoarch) (`ghcr.io/dsk-dev-ai/repoarch`) on every release. Pull, point it at any folder, and never install Python:
+
+```bash
+docker pull ghcr.io/dsk-dev-ai/repoarch:1.0.0   # or :latest
+
+# map a folder to ./out and read the HTML
+docker run --rm -v "$PWD:/app" \
+  ghcr.io/dsk-dev-ai/repoarch:latest /app -o /app/out
+# -> /app/out/architecture.html
 ```
 
 ## 🤖 Agent skill (Cursor · Claude Code · Codex · OpenCode)

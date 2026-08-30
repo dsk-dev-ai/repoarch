@@ -8,6 +8,8 @@ build/
 out/
 *.mmd
 architecture.html
+architecture.dot
+architecture.json
 .idea/
 .vscode/
 .DS_Store

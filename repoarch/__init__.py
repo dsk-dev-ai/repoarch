@@ -3,4 +3,4 @@
 Zero dependencies, no AI, no server. Runs on any laptop.
 """
 
-__version__ = "0.5.0"
+__version__ = "0.6.0"

@@ -11,14 +11,7 @@ from .parser import extract_imports
 from .graph import build_from_deps, score_components, _component_for
 from .render import write_outputs
 from .config import parse_config_file, find_config_file
-
-
-def _component_degrees(edges, components):
-    degree = {c: 0 for c in components}
-    for (a, b), w in edges.items():
-        degree[a] = degree.get(a, 0) + w
-        degree[b] = degree.get(b, 0) + w
-    return degree
+from .metrics import compute_metrics
 
 
 def main(argv=None):
@@ -99,15 +92,20 @@ def main(argv=None):
     components = score_components(components, edges)
 
     if min_degree:
-        degree = _component_degrees(edges, components)
+        degree = {}
+        for (a, b), w in edges.items():
+            degree[a] = degree.get(a, 0) + w
+            degree[b] = degree.get(b, 0) + w
         components = [c for c in components if degree.get(c, 0) >= min_degree]
 
     title = name_override or os.path.basename(base) or "architecture"
     out_dir = os.path.abspath(args.output)
     mmd_path, html_path = write_outputs(components, edges, out_dir, title, args.direction)
 
+    metrics = compute_metrics(components, edges)
+
     if args.emit_json:
-        degree = _component_degrees(edges, components)
+        degree = metrics["degree"]
         edge_list = [{"source": a, "target": b, "weight": w}
                      for (a, b), w in sorted(edges.items())]
         meta = {
@@ -118,17 +116,22 @@ def main(argv=None):
                 {"name": c, "degree": degree.get(c, 0)} for c in components
             ],
             "edges": edge_list,
-            "stats": {"components": len(components), "relationships": len(edges)},
+            "metrics": {k: v for k, v in metrics.items() if k != "degree"},
         }
         json_path = os.path.join(out_dir, "architecture.json")
         with open(json_path, "w") as f:
             json.dump(meta, f, indent=2)
         print(f"   JSON   -> {json_path}")
 
+    # metrics summary
+    top = metrics["top_components"]
+    top_names = ", ".join(t["name"] for t in top[:3]) or "-"
     print(f"✅ Diagram written to:")
     print(f"   HTML   -> {html_path}")
     print(f"   Mermaid-> {mmd_path}")
-    print(f"   ({len(components)} components, {len(edges)} relationships)")
+    print(f"   ({len(components)} components, {len(edges)} relationships, "
+          f"density={metrics['density']})")
+    print(f"   Core: {top_names}")
     return 0
 
 

@@ -9,7 +9,7 @@ from . import __version__
 from .scanner import scan, LANG_BY_EXT
 from .parser import extract_imports
 from .graph import build_from_deps, score_components, _component_for
-from .render import write_outputs
+from .render import write_outputs, to_dot_graph
 from .config import parse_config_file, find_config_file
 from .metrics import compute_metrics
 
@@ -36,6 +36,9 @@ def main(argv=None):
                         help="also write architecture.json with component/edge metadata")
     parser.add_argument("-d", "--direction", default="LR", choices=["LR", "TB", "RL", "BT"],
                         help="diagram flow direction (default: LR)")
+    parser.add_argument("--format", dest="fmt", default="all",
+                        choices=["all", "html", "mmd", "json", "dot"],
+                        help="which outputs to write (default: all)")
     parser.add_argument("-c", "--config", default=None, metavar="FILE",
                         help="path to a .repoarch config file (default: auto-detect)")
     parser.add_argument("--version", action="version", version=f"repoarch {__version__}")
@@ -102,9 +105,17 @@ def main(argv=None):
     out_dir = os.path.abspath(args.output)
     mmd_path, html_path = write_outputs(components, edges, out_dir, title, args.direction)
 
+    written = [html_path, mmd_path]
+
+    if args.fmt in ("dot", "all"):
+        dot_path = os.path.join(out_dir, "architecture.dot")
+        with open(dot_path, "w") as f:
+            f.write(to_dot_graph(components, edges, args.direction))
+        written.append(dot_path)
+
     metrics = compute_metrics(components, edges)
 
-    if args.emit_json:
+    if (args.emit_json or args.fmt in ("json", "all")):
         degree = metrics["degree"]
         edge_list = [{"source": a, "target": b, "weight": w}
                      for (a, b), w in sorted(edges.items())]
@@ -121,14 +132,15 @@ def main(argv=None):
         json_path = os.path.join(out_dir, "architecture.json")
         with open(json_path, "w") as f:
             json.dump(meta, f, indent=2)
+        written.append(json_path)
         print(f"   JSON   -> {json_path}")
 
     # metrics summary
     top = metrics["top_components"]
     top_names = ", ".join(t["name"] for t in top[:3]) or "-"
     print(f"✅ Diagram written to:")
-    print(f"   HTML   -> {html_path}")
-    print(f"   Mermaid-> {mmd_path}")
+    for p in written:
+        print(f"   · {p}")
     print(f"   ({len(components)} components, {len(edges)} relationships, "
           f"density={metrics['density']})")
     print(f"   Core: {top_names}")

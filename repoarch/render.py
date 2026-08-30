@@ -18,6 +18,27 @@ def to_mermaid_graph(components, edges, direction="LR"):
     return "\n".join(lines)
 
 
+def to_dot_graph(components, edges, direction="LR"):
+    """Graphviz DOT format (for use with dot/neato or graphviz-based viewers)."""
+    rankdir = {"LR": "LR", "TB": "TB", "RL": "RL", "BT": "BT"}.get(direction, "LR")
+    lines = ["digraph architecture {"]
+    lines.append(f'  rankdir={rankdir};')
+    lines.append('  graph [fontname="System UI", splines=true];')
+    lines.append('  node [shape=box, style="rounded,filled", fillcolor="#1f2430", '
+                 'color="#7C3AED", fontcolor="#e6edf3", fontname="System UI"];')
+    lines.append('  edge [color="#94a3b8", fontname="System UI"];')
+    for c in components:
+        safe = '"' + c.replace('"', '\\"') + '"'
+        lines.append(f'  {safe};')
+    for (a, b), w in edges.items():
+        sa = '"' + a.replace('"', '\\"') + '"'
+        sb = '"' + b.replace('"', '\\"') + '"'
+        label = f' [label="{w}", penwidth={min(w,5)}]' if w > 1 else ""
+        lines.append(f"  {sa} -> {sb}{label};")
+    lines.append("}")
+    return "\n".join(lines)
+
+
 def to_html(components, edges, mermaid_code, title="architecture", direction="LR"):
     mermaid_json = json.dumps(mermaid_code)
     nodes_json = json.dumps(components)

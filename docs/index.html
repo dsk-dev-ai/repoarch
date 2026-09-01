@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>repoarch — Turn code into architecture diagrams</title>
+<meta name="description" content="Turn any codebase into beautiful architecture diagrams — one command, no AI, no server, runs on any laptop. Zero dependencies, pure Python.">
+<style>
+  :root {
+    --accent: #7C3AED;
+    --accent2: #22c55e;
+    --bg: #0d1117;
+    --panel: #161b22;
+    --border: #21262d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --code-bg: #0a0e14;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  a { color: var(--accent2); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .container { max-width: 860px; margin: 0 auto; padding: 0 24px; }
+
+  /* Nav */
+  nav {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(13,17,23,.85);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  nav .container { display: flex; align-items: center; gap: 20px; height: 56px; }
+  nav .logo { font-weight: 700; font-size: 17px; color: var(--text); display: flex; align-items: center; gap: 8px; }
+  nav .logo .dot { width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent2)); }
+  nav a.link { color: var(--muted); font-size: 14px; }
+  nav a.link:hover { color: var(--text); text-decoration: none; }
+  nav .right { margin-left: auto; color: var(--muted); font-size: 13px; }
+
+  /* Hero */
+  header.hero { padding: 64px 0 40px; text-align: center; }
+  header.hero h1 { font-size: 42px; margin: 0 0 12px; letter-spacing: -.02em; }
+  header.hero .tag { color: var(--accent2); font-weight: 600; }
+  header.hero p.lead { color: var(--muted); font-size: 18px; margin: 0 auto; max-width: 640px; }
+  header.hero .cta { margin-top: 28px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    display: inline-block; padding: 10px 22px; border-radius: 8px;
+    font-weight: 600; font-size: 15px; transition: transform .08s ease;
+  }
+  .btn:hover { text-decoration: none; transform: translateY(-1px); }
+  .btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #0d1117; }
+  .btn.ghost { border: 1px solid var(--border); color: var(--text); }
+
+  .badges { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 26px; }
+  .badges img { border-radius: 6px; }
+
+  section { padding: 40px 0; }
+  section h2 { font-size: 26px; margin: 0 0 20px; letter-spacing: -.01em; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+  section h3 { font-size: 19px; margin: 28px 0 10px; }
+
+  /* Feature grid */
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    padding: 18px; transition: border-color .15s ease;
+  }
+  .card:hover { border-color: var(--accent); }
+  .card .ic { font-size: 22px; }
+  .card h4 { margin: 8px 0 6px; font-size: 16px; }
+  .card p { margin: 0; color: var(--muted); font-size: 14px; }
+
+  /* Code */
+  pre {
+    background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px;
+    padding: 14px 16px; overflow-x: auto; font-size: 13.5px;
+    font-family: ui-monospace, SFMono-Regular, "Cascadia Mono", Consolas, monospace;
+    line-height: 1.55;
+  }
+  code { font-family: ui-monospace, SFMono-Regular, "Cascadia Mono", Consolas, monospace; }
+  :not(pre) > code { background: var(--panel); border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px; font-size: .88em; }
+
+  /* Command snippet */
+  .install { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .install .prompt { color: var(--accent2); font-weight: 600; }
+  .install .cmd { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--text); }
+
+  /* Table */
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
+
+  ul.feature-list { padding-left: 20px; }
+  ul.feature-list li { margin: 6px 0; color: var(--muted); }
+  ul.feature-list li strong { color: var(--text); }
+
+  /* Steps */
+  ol.steps { counter-reset: step; list-style: none; padding-left: 0; }
+  ol.steps li { position: relative; padding: 12px 16px 12px 52px; margin: 8px 0; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; color: var(--muted); }
+  ol.steps li::before {
+    counter-increment: step; content: counter(step);
+    position: absolute; left: 14px; top: 12px;
+    width: 24px; height: 24px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #0d1117; font-weight: 700; font-size: 13px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  ol.steps li strong { color: var(--text); }
+
+  /* Sample image */
+  .shot { text-align: center; margin: 20px 0; }
+  .shot img { max-width: 100%; border: 1px solid var(--border); border-radius: 10px; }
+  .shot .cap { color: var(--muted); font-size: 13px; margin-top: 8px; }
+
+  footer { border-top: 1px solid var(--border); padding: 32px 0 48px; text-align: center; color: var(--muted); font-size: 14px; }
+  footer .hearts { color: #ea4aaa; }
+  footer a { color: var(--text); }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="container">
+    <a class="logo" href="/"><span class="dot"></span> repoarch</a>
+    <a class="link" href="#features">Features</a>
+    <a class="link" href="#usage">Usage</a>
+    <a class="link" href="#options">Options</a>
+    <a class="link" href="#how">How it works</a>
+    <span class="right">v1.0.0 · MIT · ZERO deps</span>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="container">
+    <h1>Turn code into <span class="tag">architecture diagrams</span> 🗺️</h1>
+    <p class="lead">One command, no AI, no server, runs on any laptop. Drop in a folder, get a clean, shareable architecture map.</p>
+    <div class="cta">
+      <a class="btn primary" href="#usage">Get started</a>
+      <a class="btn ghost" href="https://github.com/dsk-dev-ai/repoarch">GitHub</a>
+    </div>
+    <div class="badges">
+      <img src="https://img.shields.io/badge/dependencies-ZERO-22c55e?style=flat-square" alt="zero deps">
+      <img src="https://img.shields.io/badge/no%20AI-local-green?style=flat-square" alt="no ai">
+      <img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT">
+      <img src="https://img.shields.io/pypi/v/repoarch?style=flat-square" alt="pypi version">
+      <img src="https://img.shields.io/pypi/pyversions/repoarch?style=flat-square" alt="python">
+    </div>
+  </div>
+</header>
+
+<section id="features">
+  <div class="container">
+    <h2>Features</h2>
+    <div class="grid">
+      <div class="card"><div class="ic">🗂️</div><h4>4 output formats</h4><p>Interactive HTML, Mermaid .mmd, Graphviz .dot, structured JSON.</p></div>
+      <div class="card"><div class="ic">🌍</div><h4>14 languages</h4><p>Python · Go · JS/TS · Java · Rust · Ruby · PHP · C/C++ · C# · Kotlin · Swift · Dart.</p></div>
+      <div class="card"><div class="ic">📊</div><h4>Graph metrics</h4><p>Density, average degree, and core/backbone component ranking.</p></div>
+      <div class="card"><div class="ic">⚙️</div><h4>Config file</h4><p>A <code>.repoarch</code> file for repeatable, project-specific runs.</p></div>
+      <div class="card"><div class="ic">🔍</div><h4>Smart scanning</h4><p>Gitignore-aware, with <code>--exclude</code>, <code>--lang</code>, <code>--min-degree</code> filters.</p></div>
+      <div class="card"><div class="ic">🎛️</div><h4>Flow control</h4><p>LR / TB / RL / BT layouts, plus live edit and fullscreen in HTML.</p></div>
+      <div class="card"><div class="ic">🤖</div><h4>Agent-ready</h4><p>Installs as a skill for Cursor, Claude Code, Codex, and OpenCode.</p></div>
+      <div class="card"><div class="ic">💸</div><h4>100% free</h4><p>Zero dependencies, no AI, no server, no API keys — runs on any laptop.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="container">
+    <h2>Install</h2>
+    <div class="install"><span class="prompt">$</span><span class="cmd">pip install repoarch</span></div>
+    <p style="color:var(--muted);margin-top:12px">Or run without installing anything:</p>
+    <div class="install"><span class="prompt">$</span><span class="cmd">python -m repoarch /path/to/your/codebase</span></div>
+  </div>
+</section>
+
+<section id="usage">
+  <div class="container">
+    <h2>Quick start</h2>
+<pre><code>repoarch /path/to/codebase -o out/     # generate diagrams
+open out/architecture.html             # view in your browser</code></pre>
+    <table>
+      <tr><th>File</th><th>What it is</th></tr>
+      <tr><td><code>architecture.html</code></td><td>Interactive, self-contained diagram (dark/light, zoom, live edit)</td></tr>
+      <tr><td><code>architecture.mmd</code></td><td>Raw Mermaid source</td></tr>
+      <tr><td><code>architecture.dot</code></td><td>Graphviz <code>dot</code> source for external tools</td></tr>
+      <tr><td><code>architecture.json</code></td><td>Structured component / edge / metric metadata</td></tr>
+    </table>
+    <div class="shot">
+      <img src="demo.svg" alt="sample repoarch diagram">
+      <div class="cap">Generated from the <code>sample/</code> project in under a second.</div>
+    </div>
+  </div>
+</section>
+
+<section id="options">
+  <div class="container">
+    <h2>Options</h2>
+    <table>
+      <tr><th>Flag</th><th>Description</th></tr>
+      <tr><td><code>--output</code></td><td>Where to write files (default: <code>.</code>)</td></tr>
+      <tr><td><code>--name</code></td><td>Custom diagram title (default: folder name)</td></tr>
+      <tr><td><code>--min-degree N</code></td><td>Hide low-importance components</td></tr>
+      <tr><td><code>--exclude</code></td><td>Path(s) to exclude (repeatable)</td></tr>
+      <tr><td><code>--lang</code></td><td>Only include these languages (repeatable)</td></tr>
+      <tr><td><code>--direction</code></td><td>Flow direction: <code>LR</code> (default), <code>TB</code>, <code>RL</code>, <code>BT</code></td></tr>
+      <tr><td><code>--format</code></td><td>Outputs: <code>all</code> (default), <code>html</code>, <code>mmd</code>, <code>json</code>, <code>dot</code></td></tr>
+      <tr><td><code>--config</code></td><td>Path to a <code>.repoarch</code> config file</td></tr>
+      <tr><td><code>--no-gitignore</code></td><td>Do not honor <code>.gitignore</code> during the scan</td></tr>
+      <tr><td><code>--version</code></td><td>Print version and exit</td></tr>
+    </table>
+<pre><code># plot only Python + Go, left-to-right, include metrics
+repoarch ./myapp -o out --lang python --lang go -d LR --format all</code></pre>
+  </div>
+</section>
+
+<section id="how">
+  <div class="container">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><strong>Scan</strong> — walks the folder, skips <code>.git</code>, <code>node_modules</code>, <code>venv</code>, and other noise.</li>
+      <li><strong>Classify</strong> — detects the language of every source file by extension.</li>
+      <li><strong>Extract</strong> — parses imports per language (regex, stdlib only).</li>
+      <li><strong>Group</strong> — maps files to top-level components.</li>
+      <li><strong>Score</strong> — ranks components by how central they are.</li>
+      <li><strong>Render</strong> — emits Mermaid plus a self-contained HTML viewer.</li>
+    </ol>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <p><strong>repoarch</strong> · <span class="hearts">❤️</span> free &amp; open source · MIT</p>
+    <p><a href="https://github.com/dsk-dev-ai/repoarch">GitHub</a> · <a href="https://pypi.org/project/repoarch/">PyPI</a> · <a href="https://github.com/sponsors/dsk-dev-ai">Sponsor</a></p>
+  </div>
+</footer>
+
+</body>
+</html>

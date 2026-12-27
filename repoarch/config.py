@@ -3,7 +3,6 @@
 import configparser
 import os
 
-
 DEFAULTS = {
     "exclude": [],
     "include_langs": [],
@@ -35,9 +34,15 @@ def parse_config_file(cfg_file):
     if parser.has_section("repoarch"):
         s = parser["repoarch"]
         if s.get("exclude"):
-            opts["exclude"] = [x.strip() for x in s.get("exclude").split(",") if x.strip()]
+            opts["exclude"] = [
+                x.strip() for x in s.get("exclude").split(",") if x.strip()
+            ]
         if s.get("include_langs"):
-            opts["include_langs"] = [x.strip().lower() for x in s.get("include_langs").split(",") if x.strip()]
+            opts["include_langs"] = [
+                x.strip().lower()
+                for x in s.get("include_langs").split(",")
+                if x.strip()
+            ]
         if s.get("min_degree") and s.get("min_degree").strip():
             try:
                 opts["min_degree"] = int(s.get("min_degree"))

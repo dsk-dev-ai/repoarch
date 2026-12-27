@@ -1,7 +1,5 @@
 """Graph metrics for architecture diagrams."""
 
-import math
-
 
 def _degree(edges, components):
     degree = {c: 0 for c in components}
@@ -39,9 +37,7 @@ def compute_metrics(components, edges):
         "density": round(density, 4),
         "avg_degree": round(avg_degree, 2),
         "connected_components": connected,
-        "top_components": [
-            {"name": c, "degree": degree.get(c, 0)} for c in top
-        ],
+        "top_components": [{"name": c, "degree": degree.get(c, 0)} for c in top],
         "highly_connected": most_rel,
         "degree": degree,
     }

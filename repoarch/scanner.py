@@ -4,10 +4,28 @@ import fnmatch
 import os
 
 SKIP_DIRS = {
-    ".git", ".hg", ".svn", "__pycache__", "node_modules",
-    "venv", ".venv", "env", "dist", "build", ".mypy_cache",
-    ".pytest_cache", ".tox", ".idea", ".vscode", "target",
-    "vendor", ".next", ".nuxt", "coverage", ".cache", "out",
+    ".git",
+    ".hg",
+    ".svn",
+    "__pycache__",
+    "node_modules",
+    "venv",
+    ".venv",
+    "env",
+    "dist",
+    "build",
+    ".mypy_cache",
+    ".pytest_cache",
+    ".tox",
+    ".idea",
+    ".vscode",
+    "target",
+    "vendor",
+    ".next",
+    ".nuxt",
+    "coverage",
+    ".cache",
+    "out",
 }
 
 LANG_BY_EXT = {
@@ -34,15 +52,22 @@ LANG_BY_EXT = {
     ".dart": "dart",
 }
 
-IGNORE_FILE_NAMES = {"package-lock.json", "yarn.lock", "pnpm-lock.yaml", "go.sum", "Cargo.lock"}
+IGNORE_FILE_NAMES = {
+    "package-lock.json",
+    "yarn.lock",
+    "pnpm-lock.yaml",
+    "go.sum",
+    "Cargo.lock",
+}
 
 
 def _load_gitignore(path):
     """Return list of gitignore patterns from path (if it exists)."""
     try:
         with open(path, "r", encoding="utf-8", errors="ignore") as f:
-            return [ln.strip() for ln in f
-                    if ln.strip() and not ln.lstrip().startswith("#")]
+            return [
+                ln.strip() for ln in f if ln.strip() and not ln.lstrip().startswith("#")
+            ]
     except OSError:
         return []
 
@@ -58,7 +83,9 @@ def _matches_gitignore(rel, patterns):
             if rel == pat.rstrip("/") or rel.startswith(pat):
                 return True
         elif pat.startswith("*"):
-            if fnmatch.fnmatch(rel, pat) or fnmatch.fnmatch(os.path.basename(rel), pat.lstrip("*").lstrip("/")):
+            if fnmatch.fnmatch(rel, pat) or fnmatch.fnmatch(
+                os.path.basename(rel), pat.lstrip("*").lstrip("/")
+            ):
                 return True
         else:
             if fnmatch.fnmatch(os.path.basename(rel), pat) or fnmatch.fnmatch(rel, pat):

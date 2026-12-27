@@ -1,10 +1,10 @@
-import sys
 import os
+import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
+from repoarch.graph import _component_for, build_from_deps
 from repoarch.parser import extract_imports
-from repoarch.graph import build_from_deps, _component_for
 
 
 def test_extract_python_from():
@@ -46,8 +46,11 @@ def test_self_dep_ignored():
 
 
 def test_scan_exclude():
-    import os, tempfile
+    import os
+    import tempfile
+
     from repoarch.scanner import scan
+
     with tempfile.TemporaryDirectory() as d:
         open(os.path.join(d, "a.py"), "w").write("")
         open(os.path.join(d, "b.go"), "w").write("")
@@ -58,8 +61,11 @@ def test_scan_exclude():
 
 
 def test_scan_gitignore():
-    import os, tempfile
+    import os
+    import tempfile
+
     from repoarch.scanner import scan
+
     with tempfile.TemporaryDirectory() as d:
         open(os.path.join(d, "keep.py"), "w").write("")
         open(os.path.join(d, "skip.go"), "w").write("")

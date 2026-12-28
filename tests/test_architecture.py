@@ -1,5 +1,8 @@
 import json
 import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from repoarch.arch import build_architecture
 from repoarch.cli import main

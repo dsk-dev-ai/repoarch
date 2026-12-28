@@ -5,7 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>repoarch — Turn code into architecture diagrams</title>
-<meta name="description" content="Turn any codebase into beautiful architecture diagrams — one command, no AI, no server, runs on any laptop. Zero dependencies, pure Python.">
+<meta name="description" content="Architecture diagrams for any codebase in one command — no AI, no server, zero dependencies, 100% offline. Python stdlib only.">
+<meta property="og:title" content="repoarch — architecture diagrams for any codebase">
+<meta property="og:description" content="One command. No AI. No server. Zero dependencies. 100% offline HTML with Mermaid embedded.">
+<meta property="og:image" content="https://dsk-dev-ai.github.io/repoarch/social-preview.png">
+<meta property="og:url" content="https://dsk-dev-ai.github.io/repoarch/">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   :root {
     --accent: #7C3AED;
@@ -60,7 +65,7 @@
   .badges { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 26px; }
   .badges img { border-radius: 6px; }
 
-  section { padding: 40px 0; }
+  section { padding: 40px 0; scroll-margin-top: 56px; }
   section h2 { font-size: 26px; margin: 0 0 20px; letter-spacing: -.01em; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
   section h3 { font-size: 19px; margin: 28px 0 10px; }
 
@@ -112,6 +117,17 @@
   }
   ol.steps li strong { color: var(--text); }
 
+  /* Real-world examples */
+  .examples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .example { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin: 0; }
+  .example.wide { grid-column: 1 / -1; }
+  .example a.img { display: flex; align-items: center; justify-content: center; background: #0d1117; border: 1px solid var(--border); border-radius: 8px; padding: 10px; min-height: 180px; }
+  .example img { width: 100%; height: auto; max-height: 480px; object-fit: contain; }
+  .example figcaption { margin-top: 12px; color: var(--muted); font-size: 13.5px; }
+  .example figcaption strong { color: var(--text); }
+  .example code { font-size: 12px; }
+  @media (max-width: 680px) { .examples { grid-template-columns: 1fr; } }
+
   /* Sample image */
   .shot { text-align: center; margin: 20px 0; }
   .shot img { max-width: 100%; border: 1px solid var(--border); border-radius: 10px; }
@@ -127,20 +143,22 @@
 <nav>
   <div class="container">
     <a class="logo" href="/"><span class="dot"></span> repoarch</a>
+    <a class="link" href="#examples">Examples</a>
     <a class="link" href="#features">Features</a>
     <a class="link" href="#usage">Usage</a>
     <a class="link" href="#options">Options</a>
     <a class="link" href="#how">How it works</a>
-    <span class="right">v1.0.0 · MIT · ZERO deps</span>
+    <span class="right">v1.1.0 · MIT · ZERO deps</span>
   </div>
 </nav>
 
 <header class="hero">
   <div class="container">
     <h1>Turn code into <span class="tag">architecture diagrams</span> 🗺️</h1>
-    <p class="lead">One command, no AI, no server, runs on any laptop. Drop in a folder, get a clean, shareable architecture map.</p>
+    <p class="lead">One command, no AI, no server, runs on any laptop. Package-aware maps for real codebases — and a 100% offline HTML file with Mermaid embedded.</p>
     <div class="cta">
-      <a class="btn primary" href="#usage">Get started</a>
+      <a class="btn primary" href="#examples">See real examples</a>
+      <a class="btn ghost" href="#install">Install</a>
       <a class="btn ghost" href="https://github.com/dsk-dev-ai/repoarch">GitHub</a>
     </div>
     <div class="badges">
@@ -153,18 +171,39 @@
   </div>
 </header>
 
+<section id="examples">
+  <div class="container">
+    <h2>Generated from real repositories</h2>
+    <p style="color:var(--muted);margin-top:-6px">Same command, three real codebases. Click a diagram to open the full SVG; the Mermaid source is in <code>docs/examples/</code>.</p>
+    <div class="examples">
+      <figure class="example wide">
+        <a class="img" href="examples/fastapi.svg"><img src="examples/fastapi.svg" alt="repoarch architecture diagram of FastAPI" loading="lazy"></a>
+        <figcaption><strong>FastAPI</strong> — 12 components, 47 relationships.<br><code>repoarch fastapi -x tests -x docs_src -x docs -x scripts --min-degree 8</code></figcaption>
+      </figure>
+      <figure class="example">
+        <a class="img" href="examples/requests.svg"><img src="examples/requests.svg" alt="repoarch architecture diagram of Requests" loading="lazy"></a>
+        <figcaption><strong>Requests</strong> — 8 components, 33 relationships.<br><code>repoarch requests -x tests -x docs --min-degree 8</code></figcaption>
+      </figure>
+      <figure class="example">
+        <a class="img" href="examples/gin.svg"><img src="examples/gin.svg" alt="repoarch architecture diagram of Gin" loading="lazy"></a>
+        <figcaption><strong>Gin</strong> — 8 components, 14 relationships.<br><code>repoarch gin --min-degree 2</code></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
 <section id="features">
   <div class="container">
     <h2>Features</h2>
     <div class="grid">
-      <div class="card"><div class="ic">🗂️</div><h4>4 output formats</h4><p>Interactive HTML, Mermaid .mmd, Graphviz .dot, structured JSON.</p></div>
+      <div class="card"><div class="ic">🗂️</div><h4>4 output formats</h4><p>Interactive offline HTML, Mermaid .mmd, Graphviz .dot, structured JSON.</p></div>
       <div class="card"><div class="ic">🌍</div><h4>14 languages</h4><p>Python · Go · JS/TS · Java · Rust · Ruby · PHP · C/C++ · C# · Kotlin · Swift · Dart.</p></div>
+      <div class="card"><div class="ic">🧭</div><h4>Package-aware maps</h4><p>Understands <code>src/</code> layouts, Python packages, JS/TS modules, Go packages, and resolves relative imports.</p></div>
       <div class="card"><div class="ic">📊</div><h4>Graph metrics</h4><p>Density, average degree, and core/backbone component ranking.</p></div>
       <div class="card"><div class="ic">⚙️</div><h4>Config file</h4><p>A <code>.repoarch</code> file for repeatable, project-specific runs.</p></div>
       <div class="card"><div class="ic">🔍</div><h4>Smart scanning</h4><p>Gitignore-aware, with <code>--exclude</code>, <code>--lang</code>, <code>--min-degree</code> filters.</p></div>
-      <div class="card"><div class="ic">🎛️</div><h4>Flow control</h4><p>LR / TB / RL / BT layouts, plus live edit and fullscreen in HTML.</p></div>
       <div class="card"><div class="ic">🤖</div><h4>Agent-ready</h4><p>Installs as a skill for Cursor, Claude Code, Codex, and OpenCode.</p></div>
-      <div class="card"><div class="ic">💸</div><h4>100% free</h4><p>Zero dependencies, no AI, no server, no API keys — runs on any laptop.</p></div>
+      <div class="card"><div class="ic">🔌</div><h4>100% offline</h4><p>Mermaid is bundled into the HTML. No CDN, no API keys, no telemetry, no server.</p></div>
     </div>
   </div>
 </section>
@@ -175,24 +214,26 @@
     <div class="install"><span class="prompt">$</span><span class="cmd">pip install repoarch</span></div>
     <p style="color:var(--muted);margin-top:12px">Or run without installing anything:</p>
     <div class="install"><span class="prompt">$</span><span class="cmd">python -m repoarch /path/to/your/codebase</span></div>
+    <p style="color:var(--muted);margin-top:12px">The generated <code>architecture.html</code> embeds Mermaid, so it opens with no network connection.</p>
   </div>
 </section>
 
 <section id="usage">
   <div class="container">
     <h2>Quick start</h2>
-<pre><code>repoarch /path/to/codebase -o out/     # generate diagrams
-open out/architecture.html             # view in your browser</code></pre>
+<pre><code>repoarch /path/to/codebase -o out/ --open   # generate diagrams + open in browser
+repoarch . -o out/ --format mmd             # Mermaid only
+repoarch . -o out/ --format html --open     # offline HTML only</code></pre>
     <table>
       <tr><th>File</th><th>What it is</th></tr>
-      <tr><td><code>architecture.html</code></td><td>Interactive, self-contained diagram (dark/light, zoom, live edit)</td></tr>
+      <tr><td><code>architecture.html</code></td><td>Interactive, self-contained diagram with Mermaid embedded (dark/light, zoom, live edit, 100% offline)</td></tr>
       <tr><td><code>architecture.mmd</code></td><td>Raw Mermaid source</td></tr>
       <tr><td><code>architecture.dot</code></td><td>Graphviz <code>dot</code> source for external tools</td></tr>
       <tr><td><code>architecture.json</code></td><td>Structured component / edge / metric metadata</td></tr>
     </table>
     <div class="shot">
-      <img src="demo.svg" alt="sample repoarch diagram">
-      <div class="cap">Generated from the <code>sample/</code> project in under a second.</div>
+      <img src="demo.gif" alt="repoarch demo: one command generates an offline architecture diagram">
+      <div class="cap">One command: scan, generate, and open the 100% offline HTML.</div>
     </div>
   </div>
 </section>
@@ -209,6 +250,7 @@ open out/architecture.html             # view in your browser</code></pre>
       <tr><td><code>--lang</code></td><td>Only include these languages (repeatable)</td></tr>
       <tr><td><code>--direction</code></td><td>Flow direction: <code>LR</code> (default), <code>TB</code>, <code>RL</code>, <code>BT</code></td></tr>
       <tr><td><code>--format</code></td><td>Outputs: <code>all</code> (default), <code>html</code>, <code>mmd</code>, <code>json</code>, <code>dot</code></td></tr>
+      <tr><td><code>--open</code></td><td>Open the generated HTML in your browser (requires <code>--format all|html</code>)</td></tr>
       <tr><td><code>--config</code></td><td>Path to a <code>.repoarch</code> config file</td></tr>
       <tr><td><code>--no-gitignore</code></td><td>Do not honor <code>.gitignore</code> during the scan</td></tr>
       <tr><td><code>--version</code></td><td>Print version and exit</td></tr>
@@ -224,17 +266,17 @@ repoarch ./myapp -o out --lang python --lang go -d LR --format all</code></pre>
     <ol class="steps">
       <li><strong>Scan</strong> — walks the folder, skips <code>.git</code>, <code>node_modules</code>, <code>venv</code>, and other noise.</li>
       <li><strong>Classify</strong> — detects the language of every source file by extension.</li>
-      <li><strong>Extract</strong> — parses imports per language (regex, stdlib only).</li>
-      <li><strong>Group</strong> — maps files to top-level components.</li>
+      <li><strong>Extract</strong> — parses imports per language (Python AST, plus regex, stdlib only).</li>
+      <li><strong>Group</strong> — maps files to packages/modules; resolves relative imports and Go module paths.</li>
       <li><strong>Score</strong> — ranks components by how central they are.</li>
-      <li><strong>Render</strong> — emits Mermaid plus a self-contained HTML viewer.</li>
+      <li><strong>Render</strong> — emits Mermaid plus a self-contained, 100% offline HTML viewer.</li>
     </ol>
   </div>
 </section>
 
 <footer>
   <div class="container">
-    <p><strong>repoarch</strong> · <span class="hearts">❤️</span> free &amp; open source · MIT</p>
+    <p><strong>repoarch</strong> v1.1.0 · <span class="hearts">❤️</span> free &amp; open source · MIT</p>
     <p><a href="https://github.com/dsk-dev-ai/repoarch">GitHub</a> · <a href="https://pypi.org/project/repoarch/">PyPI</a> · <a href="https://github.com/sponsors/dsk-dev-ai">Sponsor</a></p>
   </div>
 </footer>

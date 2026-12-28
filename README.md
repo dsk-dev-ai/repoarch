@@ -14,14 +14,18 @@
 
 **Turn any codebase into beautiful architecture diagrams — one command, no AI, no server, runs on any laptop.**
 
-Drop in a folder, get a clean, shareable architecture map. **Zero dependencies. Pure Python stdlib.** Works offline on a Raspberry Pi, a 2015 laptop, or a cloud VM — Mermaid + self-contained HTML that opens in any browser.
+Drop in a folder, get a clean, shareable architecture map. **Zero dependencies. Pure Python stdlib.** Package-aware maps for real codebases, and a **100% offline HTML file with Mermaid embedded** — works on a Raspberry Pi, a 2015 laptop, or an air-gapped cloud VM.
 
 <p align="center">
-  <em>↓ generated from the <code>sample/</code> project in this repo, in < 1 second ↓</em>
+  <em>↓ one command: scan a codebase, generate the diagram, open the offline HTML ↓</em>
 </p>
 
 <p align="center">
-  <img src="docs/demo.svg" alt="repoarch generated architecture diagram" width="720">
+  <img src="docs/demo.gif" alt="repoarch demo: repoarch gin turns a codebase into an offline architecture diagram" width="800">
+</p>
+
+<p align="center">
+  <a href="https://dsk-dev-ai.github.io/repoarch/#examples">See real diagrams generated from FastAPI, Requests, and Gin →</a>
 </p>
 
 ---
@@ -30,21 +34,22 @@ Drop in a folder, get a clean, shareable architecture map. **Zero dependencies. 
 
 | | |
 |---|---|
-| 🗂️ **4 output formats** | interactive `HTML`, `Mermaid .mmd`, `Graphviz .dot`, structured `JSON` |
+| 🗂️ **4 output formats** | interactive offline `HTML`, `Mermaid .mmd`, `Graphviz .dot`, structured `JSON` |
 | 🌍 **14 languages** | Python · Go · JS/TS · Java · Rust · Ruby · PHP · C/C++ · C# · Kotlin · Swift · Dart |
+| 🧭 **Package-aware maps** | understands `src/` layouts, Python packages, JS/TS modules, Go packages, and relative imports |
 | 📊 **Graph metrics** | density, average degree, and core/backbone component ranking |
 | ⚙️ **Config file** | `.repoarch` for repeatable, project-specific runs |
 | 🔍 **Smart scanning** | gitignore-aware, `--exclude`, `--lang`, `--min-degree` filters |
-| 🎛️ **Flow control** | `LR` / `TB` / `RL` / `BT` layout, plus live edit + fullscreen in HTML |
 | 🤖 **Agent-ready** | installs as a skill for Cursor, Claude Code, Codex, and OpenCode |
-| 💸 **100% free** | zero dependencies, no AI, no server, no API keys, runs on any laptop |
+| 🔌 **100% offline** | Mermaid is bundled into the HTML — no CDN, no server, no API keys |
 
 ## ✨ Why repoarch
 
 - **No AI.** No API keys. No paid services. Runs offline forever — your code never leaves your machine.
-- **No server.** Output is a **single self-contained HTML file** you can email, open, or host anywhere.
-- **Zero dependencies.** Pure Python standard library — installs in literally one command, works everywhere.
-- **Any language.** Python, Go, JS/TS, Java, Rust, Ruby, PHP, C/C++, C# — detected automatically.
+- **No server.** Output is a **single self-contained HTML file** with Mermaid embedded — it opens with no network connection and can be emailed, committed, or hosted anywhere.
+- **Zero dependencies.** Pure Python standard library — installs in one command, works everywhere.
+- **Package-aware.** Resolves Python relative imports and `src/` layouts, JS/TS relative modules, and Go module paths — not just top-level folders.
+- **Any language.** Python, Go, JS/TS, Java, Rust, Ruby, PHP, C/C++, C#, Kotlin, Swift, Dart — detected automatically.
 - **Instant.** Scans and renders a project in under a second.
 - **Agent-friendly.** Works great as a tool for Cursor, Claude Code, Codex, and OpenCode.
 
@@ -67,7 +72,7 @@ python -m repoarch /path/to/your/codebase
 Pre-built images are published to the [GitHub Container Registry](https://github.com/users/dsk-dev-ai/packages/container/package/repoarch) (`ghcr.io/dsk-dev-ai/repoarch`) on every release. Pull, point it at any folder, and never install Python:
 
 ```bash
-docker pull ghcr.io/dsk-dev-ai/repoarch:1.0.0   # or :latest
+docker pull ghcr.io/dsk-dev-ai/repoarch:1.1.0   # or :latest
 
 # map a folder to ./out and read the HTML
 docker run --rm -v "$PWD:/app" \
@@ -97,10 +102,10 @@ Use repoarch to map this repository's architecture.
 ## 🚀 Quick start
 
 ```bash
-# generate diagrams for any folder
-repoarch /path/to/codebase -o out/
+# generate diagrams for any folder and open the offline HTML
+repoarch /path/to/codebase -o out/ --open
 
-# open the result in your browser
+# or open it yourself
 open out/architecture.html          # macOS
 xdg-open out/architecture.html      # Linux
 start out/architecture.html         # Windows
@@ -110,10 +115,20 @@ Output:
 
 | File | What it is |
 |---|---|
-| `architecture.html` | Interactive, self-contained diagram (dark/light, zoom, live edit) |
+| `architecture.html` | Interactive, self-contained diagram with Mermaid embedded (dark/light, zoom, live edit, **100% offline**) |
 | `architecture.mmd` | Raw [Mermaid](https://mermaid.js.org) source |
 | `architecture.dot` | [Graphviz](https://graphviz.org) `dot` source for external tools |
 | `architecture.json` | Structured component / edge / metric metadata |
+
+### Real-world examples
+
+| Repository | Components | Relationships | Command |
+|---|---:|---:|---|
+| [FastAPI](https://github.com/tiangolo/fastapi) | 12 | 47 | `repoarch fastapi -x tests -x docs_src -x docs -x scripts --min-degree 8` |
+| [Requests](https://github.com/psf/requests) | 8 | 33 | `repoarch requests -x tests -x docs --min-degree 8` |
+| [Gin](https://github.com/gin-gonic/gin) | 8 | 14 | `repoarch gin --min-degree 2` |
+
+[View the generated diagrams →](https://dsk-dev-ai.github.io/repoarch/#examples)
 
 ## 🛠️ Options
 
@@ -130,6 +145,7 @@ repoarch path [options]
 | `--lang` | Only include these languages (repeatable), e.g. `--lang python --lang go` |
 | `-d, --direction` | Flow direction: `LR` (default), `TB`, `RL`, `BT` |
 | `--format` | Outputs to write: `all` (default), `html`, `mmd`, `json`, `dot` |
+| `--open` | Open the generated HTML in your browser (requires `--format all` or `html`) |
 | `-c, --config` | Path to a `.repoarch` config file (auto-detected by default) |
 | `--no-gitignore` | Do not honor `.gitignore` during the scan |
 | `--json` | Write `architecture.json` metadata (implied by `--format json/all`) |
@@ -149,10 +165,10 @@ repoarch ./bigrepo -c .repoarch --min-degree 2
 
 1. **Scan** — walks the folder, skips `.git`, `node_modules`, `venv`, and other noise.
 2. **Classify** — detects the language of every source file by extension.
-3. **Extract** — parses `import` / `require` / `using` statements per language (regex, stdlib only).
-4. **Group** — maps files to top-level components.
+3. **Extract** — parses imports per language (Python AST, plus regex, stdlib only).
+4. **Group** — maps files to packages/modules; resolves relative imports and Go module paths.
 5. **Score** — ranks components by how central they are to the system.
-6. **Render** — emits Mermaid + a self-contained HTML viewer.
+6. **Render** — emits Mermaid + a self-contained, 100% offline HTML viewer with Mermaid embedded.
 
 ## 🗺️ Language support
 

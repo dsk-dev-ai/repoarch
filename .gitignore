@@ -7,6 +7,7 @@ dist/
 build/
 out/
 *.mmd
+!docs/examples/*.mmd
 architecture.html
 architecture.dot
 architecture.json

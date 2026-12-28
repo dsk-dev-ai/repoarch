@@ -4,12 +4,14 @@ import argparse
 import json
 import os
 import sys
+import webbrowser
+from pathlib import Path
 
 from . import __version__
+from .arch import build_architecture
 from .config import find_config_file, parse_config_file
-from .graph import _component_for, build_from_deps, score_components
+from .graph import score_components
 from .metrics import compute_metrics
-from .parser import extract_imports
 from .render import to_dot_graph, write_outputs
 from .scanner import LANG_BY_EXT, scan
 
@@ -38,7 +40,7 @@ def main(argv=None):
     parser.add_argument(
         "--min-degree",
         type=int,
-        default=0,
+        default=None,
         help="drop components with degree below this (declutter, default 0)",
     )
     parser.add_argument(
@@ -90,6 +92,12 @@ def main(argv=None):
         help="do not honor .gitignore files during scan",
     )
     parser.add_argument(
+        "--open",
+        dest="open_html",
+        action="store_true",
+        help="open the generated HTML diagram in your browser",
+    )
+    parser.add_argument(
         "--version", action="version", version=f"repoarch {__version__}"
     )
     args = parser.parse_args(argv)
@@ -107,7 +115,9 @@ def main(argv=None):
     # Merge config + CLI args (CLI args take precedence when set)
     exclude = list(args.exclude) or cfg.get("exclude", [])
     cli_langs = args.include_langs or cfg.get("include_langs", [])
-    min_degree = args.min_degree or cfg.get("min_degree", 0)
+    min_degree = (
+        args.min_degree if args.min_degree is not None else cfg.get("min_degree", 0)
+    )
     name_override = args.name or cfg.get("name")
 
     known_langs = set(LANG_BY_EXT.values())
@@ -134,20 +144,7 @@ def main(argv=None):
         + (f" ({', '.join(sorted(include))})" if include else "")
     )
 
-    # per-file component + deps
-    comp_of_file = {rel: _component_for(rel) for rel, _ in scan_results}
-    deps_by_file = {}
-    for rel, lang in scan_results:
-        full = os.path.join(base, rel)
-        try:
-            with open(full, "r", encoding="utf-8", errors="ignore") as f:
-                content = f.read()
-        except OSError:
-            content = ""
-        deps_by_file[rel] = extract_imports(lang, content)
-
-    components = set(comp_of_file.values())
-    edges = build_from_deps(comp_of_file, deps_by_file, components)
+    components, edges = build_architecture(base, scan_results)
     components = score_components(components, edges)
 
     if min_degree:
@@ -156,14 +153,29 @@ def main(argv=None):
             degree[a] = degree.get(a, 0) + w
             degree[b] = degree.get(b, 0) + w
         components = [c for c in components if degree.get(c, 0) >= min_degree]
+        kept = set(components)
+        edges = {
+            (a, b): w
+            for (a, b), w in edges.items()
+            if a in kept and b in kept
+        }
+
+    if args.open_html and args.fmt not in ("all", "html"):
+        parser.error("--open requires HTML output (use --format html or all)")
 
     title = name_override or os.path.basename(base) or "architecture"
     out_dir = os.path.abspath(args.output)
     mmd_path, html_path = write_outputs(
-        components, edges, out_dir, title, args.direction
+        components,
+        edges,
+        out_dir,
+        title,
+        args.direction,
+        emit_html=args.fmt in ("all", "html"),
+        emit_mmd=args.fmt in ("all", "mmd"),
     )
 
-    written = [html_path, mmd_path]
+    written = [p for p in (html_path, mmd_path) if p]
 
     if args.fmt in ("dot", "all"):
         dot_path = os.path.join(out_dir, "architecture.dot")
@@ -204,6 +216,9 @@ def main(argv=None):
         f"density={metrics['density']})"
     )
     print(f"   Core: {top_names}")
+
+    if args.open_html and html_path:
+        webbrowser.open(Path(html_path).resolve().as_uri())
     return 0
 
 

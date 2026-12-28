@@ -2,6 +2,22 @@
 
 All notable changes to repoarch are documented here.
 
+## [1.1.0] — 2026
+### Added
+- **Package-aware architecture maps**: Python `src/` layouts, packages and relative imports (via AST with regex fallback), JS/TS relative imports and `.js/.ts/.tsx` resolution, and Go module/package resolution using `go.mod`.
+- **100% offline HTML**: Mermaid is now bundled into the generated HTML instead of loaded from a CDN. The diagram works with no network connection.
+- `--open` flag to open the generated HTML in the default browser (requires `--format all` or `html`).
+- `testdata` directory is skipped during scanning.
+- Real-world example gallery and `social-preview.png` for docs/launch.
+
+### Fixed
+- `--min-degree` now removes edges connected to filtered-out components.
+- `--format` only writes the requested outputs (for example `--format mmd` no longer writes HTML).
+- `--min-degree 0` set in a config file is no longer overridden by the default.
+- Mermaid node IDs are safe for arbitrary component names; labels escape quotes, ampersands, and newlines.
+- Mermaid `securityLevel` is set to `strict`.
+- HTML viewer now scales diagrams to fill the canvas and centers them, so labels stay readable.
+
 ## [1.0.0] — 2026
 ### Added
 - **Stable 1.0.0 release.** All features from the v0.x line are now part of the

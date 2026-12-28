@@ -1,5 +1,6 @@
-"""Per-language import/dependency extraction using regex (stdlib only)."""
+"""Per-language import/dependency extraction (stdlib only)."""
 
+import ast
 import re
 
 
@@ -152,6 +153,106 @@ IGNORE_PREFIXES = {
         "System.Diagnostics",
     },
 }
+
+
+_JS_IMPORT_PATTERNS = (
+    re.compile(
+        r"""(?:\bimport|\bexport)\s+(?:[^;'"]*?\bfrom\s+)?['"]([^'"]+)['"]""",
+        re.S,
+    ),
+    re.compile(r"""\brequire\s*\(\s*['"]([^'"]+)['"]\s*\)"""),
+    re.compile(r"""\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)"""),
+)
+
+
+def extract_import_specs(language, content):
+    """Return raw import specifiers, preserving relative paths and submodules."""
+    if language == "python":
+        return _python_import_specs(content)
+    if language in ("javascript", "typescript"):
+        return _js_import_specs(content)
+    if language == "go":
+        return _go_import_specs(content)
+    return sorted(extract_imports(language, content))
+
+
+def _python_import_specs(content):
+    try:
+        tree = ast.parse(content)
+    except (SyntaxError, ValueError):
+        return _python_regex_specs(content)
+    specs = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                specs.append(alias.name)
+        elif isinstance(node, ast.ImportFrom):
+            prefix = "." * (node.level or 0) + (node.module or "")
+            if prefix:
+                specs.append(prefix)
+            for alias in node.names:
+                if alias.name == "*":
+                    continue
+                if prefix:
+                    sep = "" if prefix.endswith(".") else "."
+                    specs.append(prefix + sep + alias.name)
+                else:
+                    specs.append(alias.name)
+    return specs
+
+
+def _python_regex_specs(content):
+    specs = []
+    for line in content.splitlines():
+        line = _strip_comment(line).strip()
+        m = re.match(r"from\s+(\.*[\w.]*)\s+import\s+(.+)", line)
+        if m:
+            base, names = m.group(1), m.group(2)
+            specs.append(base)
+            sep = "" if base.endswith(".") else "."
+            for name in names.strip("() ").split(","):
+                name = name.strip().split(" as ")[0].strip()
+                if name and name != "*":
+                    specs.append(base + sep + name)
+            continue
+        m = re.match(r"import\s+(.+)", line)
+        if m:
+            for name in m.group(1).split(","):
+                name = name.strip().split(" as ")[0].strip()
+                if name:
+                    specs.append(name)
+    return specs
+
+
+def _js_import_specs(content):
+    specs = []
+    seen = set()
+    for pattern in _JS_IMPORT_PATTERNS:
+        for spec in pattern.findall(content):
+            if spec not in seen:
+                seen.add(spec)
+                specs.append(spec)
+    return specs
+
+
+def _go_import_specs(content):
+    content = re.sub(r"//[^\n]*", "", content)
+    specs = []
+    seen = set()
+
+    def _add(raw):
+        if raw and raw not in seen:
+            seen.add(raw)
+            specs.append(raw)
+
+    for block in re.findall(r"import\s*\((.*?)\)", content, re.S):
+        for quoted in re.findall(r'"([^"]+)"|`([^`]+)`', block):
+            _add(quoted[0] or quoted[1])
+    rest = re.sub(r"import\s*\(.*?\)", "", content, flags=re.S)
+    pattern = re.compile(r'import\s+(?:[A-Za-z_.][\w.]*\s+)?(?:"([^"]+)"|`([^`]+)`)')
+    for m in pattern.finditer(rest):
+        _add(m.group(1) or m.group(2))
+    return specs
 
 
 def extract_imports(language: str, content: str):

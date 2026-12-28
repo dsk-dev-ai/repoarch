@@ -26,6 +26,7 @@ SKIP_DIRS = {
     "coverage",
     ".cache",
     "out",
+    "testdata",
 }
 
 LANG_BY_EXT = {
